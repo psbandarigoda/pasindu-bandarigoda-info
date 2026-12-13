@@ -362,12 +362,18 @@ a {
     margin-inline: auto;
 }
 
+.hero-portrait-zoom {
+    overflow: hidden;
+}
+
 .hero-portrait {
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: center 12%;
     filter: grayscale(15%) contrast(1.02);
+    transform: scale(1.1);
+    transform-origin: 50% 0;
 }
 
 .hero-portrait-frame {

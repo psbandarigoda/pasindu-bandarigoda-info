@@ -68,14 +68,16 @@ export default function HomePage() {
                         </ScrollReveal>
                         <ScrollReveal className="hero-visual" delay="0.15s">
                             <figure className="hero-portrait-frame">
-                                <Image
-                                    className="hero-portrait"
-                                    src={PROFILE_IMAGE}
-                                    alt="Pasindu Bandarigoda, Technology Strategy Advisor"
-                                    width={380}
-                                    height={475}
-                                    priority
-                                />
+                                <div className="hero-portrait-zoom">
+                                    <Image
+                                        className="hero-portrait"
+                                        src={PROFILE_IMAGE}
+                                        alt="Pasindu Bandarigoda, Technology Strategy Advisor"
+                                        width={475}
+                                        height={475}
+                                        priority
+                                    />
+                                </div>
                             </figure>
                             <figcaption className="hero-caption">
                                 <span className="hero-caption-line">
