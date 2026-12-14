@@ -1,0 +1,133 @@
+/*
+ * Brand palette: Midnight Navy, Champagne Gold, Ivory White, Warm Charcoal.
+ * Every colour on the site is one of these four, an opacity of one of them,
+ * or a mix of two of them. Success and error colours are used by forms only.
+ * Gold is never used for text on light surfaces (contrast 2.1:1).
+ */
+:root {
+    --navy: #142238;
+    --gold: #c6a76c;
+    --ivory: #f8f5ef;
+    --charcoal: #292929;
+
+    --navy-rgb: 20 34 56;
+    --gold-rgb: 198 167 108;
+    --ivory-rgb: 248 245 239;
+    --charcoal-rgb: 41 41 41;
+
+    --sand: color-mix(in srgb, var(--ivory) 90%, var(--gold));
+    --navy-raised: color-mix(in srgb, var(--navy) 90%, var(--ivory));
+    --charcoal-raised: color-mix(in srgb, var(--charcoal) 92%, var(--ivory));
+
+    --success: #1e6b45;
+    --success-rgb: 30 107 69;
+    --error: #9b1c1c;
+    --error-rgb: 155 28 28;
+
+    --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+    --font-body: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+    --step--2: 0.8125rem;
+    --step--1: 0.9375rem;
+    --step-0: 1.0625rem;
+    --step-1: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
+    --step-2: clamp(1.3rem, 1.18rem + 0.5vw, 1.55rem);
+    --step-3: clamp(1.55rem, 1.32rem + 0.95vw, 2.05rem);
+    --step-4: clamp(1.9rem, 1.45rem + 1.8vw, 2.85rem);
+    --step-5: clamp(2.3rem, 1.6rem + 2.8vw, 3.85rem);
+    --step-6: clamp(2.45rem, 1.55rem + 3.6vw, 4.4rem);
+
+    --space-2xs: 0.5rem;
+    --space-xs: 0.75rem;
+    --space-s: 1rem;
+    --space-m: 1.5rem;
+    --space-l: 2rem;
+    --space-xl: 3rem;
+    --space-2xl: 4.5rem;
+    --section-y: clamp(4.5rem, 2.8rem + 6.5vw, 8.5rem);
+
+    --shell-max: 75rem;
+    --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 2.75rem);
+    --header-h: 4.75rem;
+    --radius: 2px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Surface themes assign semantic roles; components only use the --c-* and --dg-* roles. */
+:root,
+.theme-ivory,
+.theme-sand {
+    --c-bg: var(--ivory);
+    --c-panel: var(--sand);
+    --c-text: var(--charcoal);
+    --c-muted: rgb(var(--charcoal-rgb) / 0.8);
+    --c-heading: var(--navy);
+    --c-rule: rgb(var(--charcoal-rgb) / 0.14);
+    --c-rule-strong: rgb(var(--charcoal-rgb) / 0.62);
+    --c-link: var(--navy);
+    --c-eyebrow: var(--navy);
+    --c-focus: var(--navy);
+    --c-marker: var(--gold);
+    /* Gold is below 3:1 on light surfaces, so in-text link underlines use a darker rule. */
+    --c-underline: var(--c-rule-strong);
+
+    --dg-line: rgb(var(--navy-rgb) / 0.55);
+    --dg-node-fill: var(--ivory);
+    --dg-node-stroke: var(--navy);
+    --dg-node-text: var(--navy);
+    --dg-core-fill: var(--navy);
+    --dg-core-text: var(--ivory);
+    --dg-accent: var(--gold);
+}
+
+.theme-sand {
+    --c-bg: var(--sand);
+    --c-panel: var(--ivory);
+    --dg-node-fill: var(--sand);
+}
+
+.theme-navy {
+    --c-bg: var(--navy);
+    --c-panel: var(--navy-raised);
+    --c-text: var(--ivory);
+    --c-muted: rgb(var(--ivory-rgb) / 0.8);
+    --c-heading: var(--ivory);
+    --c-rule: rgb(var(--ivory-rgb) / 0.16);
+    --c-rule-strong: rgb(var(--ivory-rgb) / 0.6);
+    --c-link: var(--ivory);
+    --c-eyebrow: var(--gold);
+    --c-focus: var(--gold);
+    --c-marker: var(--gold);
+    --c-underline: var(--gold);
+
+    --dg-line: rgb(var(--ivory-rgb) / 0.5);
+    --dg-node-fill: var(--navy-raised);
+    --dg-node-stroke: rgb(var(--ivory-rgb) / 0.6);
+    --dg-node-text: var(--ivory);
+    --dg-core-fill: var(--gold);
+    --dg-core-text: var(--navy);
+    --dg-accent: var(--gold);
+}
+
+.theme-charcoal {
+    --c-bg: var(--charcoal);
+    --c-panel: var(--charcoal-raised);
+    --c-text: var(--ivory);
+    --c-muted: rgb(var(--ivory-rgb) / 0.78);
+    --c-heading: var(--ivory);
+    --c-rule: rgb(var(--ivory-rgb) / 0.14);
+    --c-rule-strong: rgb(var(--ivory-rgb) / 0.55);
+    --c-link: var(--ivory);
+    --c-eyebrow: var(--gold);
+    --c-focus: var(--gold);
+    --c-marker: var(--gold);
+    --c-underline: var(--gold);
+}
+
+.theme-ivory,
+.theme-sand,
+.theme-navy,
+.theme-charcoal {
+    background-color: var(--c-bg);
+    color: var(--c-text);
+}

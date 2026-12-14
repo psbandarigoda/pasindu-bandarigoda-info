@@ -17,6 +17,21 @@ const nextConfig: NextConfig = {
     async redirects() {
         return [
             {
+                source: "/portfolio",
+                destination: "/track-record",
+                permanent: true,
+            },
+            {
+                source: "/index.html",
+                destination: "/",
+                permanent: true,
+            },
+            {
+                source: "/insights/index.html",
+                destination: "/insights",
+                permanent: true,
+            },
+            {
                 source: "/insights/technology-strategy/ai-strategy-business-architecture.html",
                 destination: "/insights/technology-strategy/ai-strategy-business-architecture",
                 permanent: true,

@@ -1,35 +1,84 @@
 import Link from "next/link";
-import { LINKEDIN_URL, TOPMATE_URL } from "@/lib/site";
+import { identity, primaryNav, secondaryNav, slogan } from "@/lib/brand";
+import { LINKEDIN_URL, NZO_URL, OWNER_EMAIL, TOPMATE_URL } from "@/lib/site";
+import { ExternalLabel } from "./ArrowLink";
 
-type SiteFooterProps = {
-    variant?: "home" | "minimal";
-};
-
-export function SiteFooter({ variant = "home" }: SiteFooterProps) {
+export function SiteFooter() {
     const year = new Date().getFullYear();
 
     return (
-        <footer className="site-footer">
-            <div className="shell footer-inner">
-                <span className="footer-brand">Pasindu Bandarigoda</span>
-                {variant === "home" && (
-                    <span className="footer-meta">
-                        &copy; {year} · Technology Strategy Advisor
-                    </span>
-                )}
-                <nav className="footer-links" aria-label="Footer navigation">
-                    <Link href="/#about">About</Link>
-                    <Link href="/#problems">Problems</Link>
-                    <Link href="/portfolio">Track Record</Link>
-                    <Link href="/insights">Insights</Link>
-                    <Link href="/#consultation">Discuss a Problem</Link>
-                    <a href={TOPMATE_URL} target="_blank" rel="noopener noreferrer">
-                        Topmate
-                    </a>
-                    <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
-                        LinkedIn
-                    </a>
-                </nav>
+        <footer className="site-footer theme-charcoal">
+            <div className="shell">
+                <div className="footer-grid">
+                    <div className="footer-brand">
+                        <p className="footer-name">{identity.name}</p>
+                        <p className="footer-title">{identity.title}</p>
+                        <p className="footer-slogan">
+                            <strong>{slogan.lead}</strong> <span>{slogan.support}</span>
+                        </p>
+                    </div>
+
+                    <nav className="footer-col" aria-labelledby="footer-explore">
+                        <h2 className="footer-heading" id="footer-explore">
+                            Explore
+                        </h2>
+                        <ul className="footer-links">
+                            {primaryNav.map((item) => (
+                                <li key={item.href}>
+                                    <Link href={item.href}>{item.label}</Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+
+                    <nav className="footer-col" aria-labelledby="footer-more">
+                        <h2 className="footer-heading" id="footer-more">
+                            More
+                        </h2>
+                        <ul className="footer-links">
+                            <li>
+                                <Link href="/">Home</Link>
+                            </li>
+                            {secondaryNav.map((item) => (
+                                <li key={item.href}>
+                                    <Link href={item.href}>{item.label}</Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </nav>
+
+                    <div className="footer-col">
+                        <h2 className="footer-heading">Connect</h2>
+                        <ul className="footer-links">
+                            <li>
+                                <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                                    LinkedIn
+                                    <ExternalLabel />
+                                </a>
+                            </li>
+                            <li>
+                                <a href={`mailto:${OWNER_EMAIL}`}>Email</a>
+                            </li>
+                            <li>
+                                <a href={TOPMATE_URL} target="_blank" rel="noopener noreferrer">
+                                    Schedule a conversation
+                                    <ExternalLabel />
+                                </a>
+                            </li>
+                            <li>
+                                <a href={NZO_URL} target="_blank" rel="noopener noreferrer">
+                                    nZO Innovations
+                                    <ExternalLabel />
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div className="footer-bottom">
+                    <p>&copy; {year} Pasindu Bandarigoda</p>
+                    <p>Technology strategy and advisory services are delivered through nZO Innovations (Pvt) Ltd.</p>
+                </div>
             </div>
         </footer>
     );

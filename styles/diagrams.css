@@ -1,0 +1,582 @@
+/* Diagram figures. Colours come from the --dg-* roles of the surrounding theme. */
+
+.dg {
+    display: grid;
+    gap: 1.75rem;
+    margin: 0;
+}
+
+.dg-caption {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.dg-kicker {
+    color: var(--c-muted);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.dg-title {
+    color: var(--c-heading);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.3;
+}
+
+.dg-message {
+    color: var(--c-text);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.5;
+}
+
+.dg-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--font-body);
+}
+
+.dg-ring,
+.dg-spoke,
+.dg-arc {
+    fill: none;
+    stroke: var(--dg-line);
+    stroke-width: 1.5;
+}
+
+.dg-arc--feedback {
+    stroke-dasharray: 6 6;
+}
+
+.dg-accent-ring {
+    fill: none;
+    stroke: var(--dg-accent);
+    stroke-width: 1;
+    stroke-dasharray: 2 7;
+}
+
+.dg-arrowhead {
+    fill: var(--dg-line);
+}
+
+.dg-node {
+    fill: var(--dg-node-fill);
+    stroke: var(--dg-node-stroke);
+    stroke-width: 1.5;
+}
+
+.dg-node-label {
+    fill: var(--dg-node-text);
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.dg-node-number {
+    fill: var(--dg-node-text);
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 500;
+}
+
+.dg-node-word {
+    fill: var(--dg-node-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dg-core {
+    fill: var(--dg-core-fill);
+}
+
+.dg-core-label {
+    fill: var(--dg-core-text);
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 500;
+}
+
+.dg-centre-label {
+    fill: var(--c-heading);
+    font-family: var(--font-display);
+    font-size: 25px;
+    font-weight: 500;
+}
+
+.dg-centre-note {
+    fill: var(--c-muted);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dg-feedback-label {
+    fill: var(--c-muted);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dg-text-alt {
+    border-top: 1px solid var(--c-rule);
+    font-size: var(--step--1);
+}
+
+.dg-text-alt > summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--c-link);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--c-marker);
+    text-underline-offset: 0.25em;
+}
+
+.dg-text-alt > div {
+    display: grid;
+    gap: 0.6rem;
+    padding-bottom: 0.5rem;
+    color: var(--c-muted);
+}
+
+/* ── Business as a system ── */
+
+.dg-system {
+    max-width: 35rem;
+    margin-inline: auto;
+}
+
+/* ── Problems to outcomes loop ── */
+
+.dg-loop-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(2rem, 4vw, 4.5rem);
+    align-items: center;
+}
+
+.dg-loop-visual {
+    max-width: 32.5rem;
+}
+
+.dg-steps {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--c-rule);
+}
+
+.dg-step {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--c-rule);
+}
+
+.dg-step-number {
+    color: var(--c-heading);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.2;
+}
+
+.dg-step-title {
+    color: var(--c-heading);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.dg-step-text {
+    margin-top: 0.25rem;
+    color: var(--c-muted);
+    font-size: var(--step--1);
+    line-height: 1.55;
+}
+
+.dg-feedback {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-top: 1.25rem;
+    color: var(--c-text);
+    font-size: var(--step--1);
+    font-weight: 600;
+}
+
+.dg-feedback svg {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin-top: 0.1rem;
+    color: var(--c-marker);
+}
+
+/* ── Investment comparison ── */
+
+.dg-compare-rows {
+    display: grid;
+    gap: 1.75rem;
+}
+
+.dg-path {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.dg-path-label {
+    color: var(--c-heading);
+    font-size: var(--step--1);
+    font-weight: 700;
+}
+
+.dg-path-label span {
+    display: block;
+    color: var(--c-muted);
+    font-size: var(--step--2);
+    font-weight: 500;
+}
+
+.dg-chain {
+    --chain-gap: 2.25rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--chain-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dg-chain-step {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 4.25rem;
+    padding: 0.85rem 1rem;
+    border: 1.5px solid var(--dg-line);
+    color: var(--c-heading);
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.dg-chain-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--chain-gap) + 0.35rem);
+    width: calc(var(--chain-gap) - 0.7rem);
+    height: 1.5px;
+    background: var(--dg-line);
+}
+
+.dg-chain-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--chain-gap) + 0.4rem);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-top: 1.5px solid var(--dg-line);
+    border-right: 1.5px solid var(--dg-line);
+    transform: translateY(-50%) rotate(45deg);
+}
+
+.dg-path--solution .dg-chain-step {
+    border-style: dashed;
+    color: var(--c-muted);
+    font-weight: 500;
+}
+
+.dg-path--outcome .dg-chain-step {
+    border-color: var(--dg-node-stroke);
+}
+
+.dg-path--outcome .dg-chain-step:last-child {
+    border-color: var(--dg-core-fill);
+    border-top: 3px solid var(--dg-accent);
+    background: var(--dg-core-fill);
+    color: var(--dg-core-text);
+}
+
+/* ── Value creation model ── */
+
+.dg-value-steps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dg-value-step {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: calc(var(--rise, 0) * 1rem);
+    padding: 1.1rem 1rem 1.25rem;
+    border-top: 2px solid var(--dg-node-stroke);
+    background: var(--c-panel);
+}
+
+.dg-value-step:last-child {
+    border-top-color: var(--dg-accent);
+    border-top-width: 3px;
+}
+
+.dg-value-number {
+    color: var(--c-muted);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1;
+}
+
+.dg-value-title {
+    color: var(--c-heading);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.25;
+}
+
+.dg-value-text {
+    color: var(--c-muted);
+    font-size: var(--step--2);
+    line-height: 1.5;
+}
+
+.dg-loopback {
+    position: relative;
+    height: 2.25rem;
+    margin: 0.75rem 1.5rem 0;
+    border: 1.5px dashed var(--dg-line);
+    border-top: 0;
+}
+
+.dg-loopback::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: -6px;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-top: 1.5px solid var(--dg-line);
+    border-left: 1.5px solid var(--dg-line);
+    transform: rotate(45deg);
+}
+
+.dg-loopback-label {
+    position: absolute;
+    left: 50%;
+    bottom: -0.8rem;
+    padding: 0 0.85rem;
+    background: var(--c-bg);
+    color: var(--c-text);
+    font-size: var(--step--2);
+    font-weight: 600;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+/* ── Professional ecosystem ── */
+
+.eco {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+        "nzo . passport"
+        ". core ."
+        "enterprise . academia";
+    gap: 2.5rem clamp(1.5rem, 3vw, 3rem);
+    align-items: center;
+}
+
+.eco-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.eco-lines line {
+    stroke: var(--dg-line);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 6;
+}
+
+.eco-core,
+.eco-group {
+    position: relative;
+    z-index: 1;
+}
+
+.eco-core {
+    grid-area: core;
+    display: grid;
+    gap: 0.35rem;
+    justify-items: center;
+    padding: 1.75rem 1.25rem;
+    background: var(--dg-core-fill);
+    color: var(--dg-core-text);
+    text-align: center;
+}
+
+.eco-core-name {
+    color: var(--dg-core-text);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.2;
+}
+
+.eco-core-title {
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.eco-group {
+    display: grid;
+    gap: 0.6rem;
+    align-self: stretch;
+    padding: 1.5rem;
+    border: 1px solid var(--c-rule-strong);
+    background: var(--c-bg);
+}
+
+.eco-group--nzo {
+    grid-area: nzo;
+}
+
+.eco-group--passport {
+    grid-area: passport;
+}
+
+.eco-group--enterprise {
+    grid-area: enterprise;
+}
+
+.eco-group--academia {
+    grid-area: academia;
+}
+
+.eco-relation {
+    color: var(--c-muted);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.eco-name {
+    color: var(--c-heading);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.25;
+}
+
+.eco-group .tick-list {
+    margin-top: 0.35rem;
+    gap: 0.4rem;
+    font-size: var(--step--1);
+}
+
+/* ── Responsive ── */
+
+@media (max-width: 1023.98px) {
+    .eco {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: none;
+        gap: 1rem;
+        padding-left: 1.5rem;
+        border-left: 1.5px dashed var(--dg-line);
+    }
+
+    .eco-lines {
+        display: none;
+    }
+
+    .eco-core,
+    .eco-group {
+        grid-area: auto;
+    }
+
+    .eco-core {
+        justify-items: start;
+        text-align: left;
+    }
+
+    .eco-core::before,
+    .eco-group::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: -1.5rem;
+        width: 1.5rem;
+        height: 1.5px;
+        background: var(--dg-line);
+    }
+
+    .dg-value-steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+    }
+
+    .dg-value-step {
+        margin-bottom: 0;
+    }
+
+    .dg-loopback {
+        display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .dg-loop-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dg-loop-visual {
+        display: none;
+    }
+
+    .dg-path {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.85rem;
+    }
+
+    .dg-chain {
+        --chain-gap: 1.75rem;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dg-chain-step {
+        min-height: 3.25rem;
+    }
+
+    .dg-chain-step:not(:last-child)::after {
+        top: auto;
+        right: auto;
+        left: 1.5rem;
+        bottom: calc(-1 * var(--chain-gap) + 0.3rem);
+        width: 1.5px;
+        height: calc(var(--chain-gap) - 0.6rem);
+    }
+
+    .dg-chain-step:not(:last-child)::before {
+        top: auto;
+        right: auto;
+        left: calc(1.5rem - 0.22rem);
+        bottom: calc(-1 * var(--chain-gap) + 0.4rem);
+        transform: rotate(135deg);
+    }
+
+    .dg-value-steps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

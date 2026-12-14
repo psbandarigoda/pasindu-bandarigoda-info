@@ -24,17 +24,16 @@ export async function sendLeadNotification(lead: Lead) {
 
     const from = process.env.RESEND_FROM ?? "Pasindu Bandarigoda Website <onboarding@resend.dev>";
     const to = process.env.NOTIFY_EMAIL ?? OWNER_EMAIL;
-    const adminUrl = `${SITE_URL.replace(/\/$/, "")}/admin`;
+    const adminUrl = `${SITE_URL}/admin`;
 
     const html = `
-        <h2>New consultation inquiry</h2>
+        <h2>New website enquiry</h2>
         <p><strong>${escapeHtml(lead.name)}</strong> submitted the contact form on your website.</p>
         <table style="border-collapse:collapse;width:100%;max-width:560px;">
             <tr><td style="padding:6px 0;color:#666;">Email</td><td>${escapeHtml(lead.email)}</td></tr>
             <tr><td style="padding:6px 0;color:#666;">Organization</td><td>${escapeHtml(lead.organization ?? "-")}</td></tr>
+            <tr><td style="padding:6px 0;color:#666;">Area of interest</td><td>${escapeHtml(lead.inquiry_type)}</td></tr>
             <tr><td style="padding:6px 0;color:#666;">Region</td><td>${escapeHtml(lead.region)}</td></tr>
-            <tr><td style="padding:6px 0;color:#666;">Engagement</td><td>${escapeHtml(lead.inquiry_type)}</td></tr>
-            <tr><td style="padding:6px 0;color:#666;">Newsletter</td><td>${lead.newsletter_opt_in ? "Yes" : "No"}</td></tr>
         </table>
         <p style="margin-top:1rem;"><strong>Message</strong></p>
         <p style="white-space:pre-wrap;">${escapeHtml(lead.message)}</p>
@@ -44,6 +43,7 @@ export async function sendLeadNotification(lead: Lead) {
     const { error } = await client.emails.send({
         from,
         to: [to],
+        replyTo: lead.email,
         subject: `Appointment Inquiry From: ${lead.name}`,
         html,
     });
@@ -61,5 +61,6 @@ function escapeHtml(value: string) {
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }

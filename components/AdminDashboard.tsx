@@ -49,7 +49,11 @@ export function AdminDashboard({ initialAuthenticated }: AdminDashboardProps) {
         });
 
         if (!response.ok) {
-            setLoginStatus("Invalid username or password.");
+            setLoginStatus(
+                response.status === 503
+                    ? "Admin access is not configured on this server."
+                    : "Invalid username or password.",
+            );
             setLoginError(true);
             return;
         }
@@ -184,7 +188,7 @@ export function AdminDashboard({ initialAuthenticated }: AdminDashboardProps) {
                                     <div className="admin-field-value">{lead.region}</div>
                                 </div>
                                 <div>
-                                    <span className="admin-field-label">Inquiry type</span>
+                                    <span className="admin-field-label">Area of interest</span>
                                     <div className="admin-field-value">{lead.inquiry_type}</div>
                                 </div>
                             </div>

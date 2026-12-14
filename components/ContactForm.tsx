@@ -1,188 +1,346 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import Link from "next/link";
+import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
+import {
+    ADVISORY_INTEREST,
+    EMAIL_PATTERN,
+    MESSAGE_MIN_LENGTH,
+    contactInterests,
+    contactLimits,
+    contactRegions,
+} from "@/lib/contact";
 import { OWNER_EMAIL } from "@/lib/site";
 
-type FormStatus = { message: string; type: "" | "is-success" | "is-error" | "is-loading" };
+type RequiredField = "name" | "email" | "interest" | "message";
+type Errors = Partial<Record<RequiredField, string>>;
+type Status = { type: "idle" | "loading" | "success" | "error"; message: string };
+
+const REQUIRED_FIELDS: RequiredField[] = ["name", "email", "interest", "message"];
+
+function readField(data: FormData, key: string) {
+    return String(data.get(key) ?? "").trim();
+}
+
+function validate(values: Record<RequiredField, string>): Errors {
+    const errors: Errors = {};
+    if (!values.name) {
+        errors.name = "Enter your name.";
+    }
+    if (!values.email) {
+        errors.email = "Enter your email address.";
+    } else if (!EMAIL_PATTERN.test(values.email)) {
+        errors.email = "Enter an email address in the format name@example.com.";
+    }
+    if (!values.interest) {
+        errors.interest = "Choose the area this relates to.";
+    }
+    if (values.message.length < MESSAGE_MIN_LENGTH) {
+        errors.message = "Tell me a little about what you would like to discuss.";
+    }
+    return errors;
+}
 
 export function ContactForm() {
-    const [status, setStatus] = useState<FormStatus>({ message: "", type: "" });
-    const [submitting, setSubmitting] = useState(false);
+    const [errors, setErrors] = useState<Errors>({});
+    const [status, setStatus] = useState<Status>({ type: "idle", message: "" });
+    const [interest, setInterest] = useState("");
+    const startedAt = useRef(0);
 
-    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    useEffect(() => {
+        startedAt.current = Date.now();
+    }, []);
+
+    const clearError = (event: ChangeEvent<HTMLFormElement>) => {
+        const name = event.target.name as RequiredField;
+        if (errors[name]) {
+            setErrors((current) => ({ ...current, [name]: undefined }));
+        }
+    };
+
+    const describedBy = (field: RequiredField, hint?: string) =>
+        [hint, errors[field] ? `contact-${field}-error` : undefined].filter(Boolean).join(" ") || undefined;
+
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = event.currentTarget;
-        const formData = new FormData(form);
+        const data = new FormData(form);
 
-        const name = String(formData.get("name") ?? "").trim();
-        const email = String(formData.get("email") ?? "").trim();
-        const organization = String(formData.get("organization") ?? "").trim() || null;
-        const role = String(formData.get("role") ?? "").trim();
-        const region = String(formData.get("region") ?? "").trim();
-        const inquiry_type = String(formData.get("inquiry_type") ?? "").trim();
-        const problem = String(formData.get("message") ?? "").trim();
-        const affected = String(formData.get("affected") ?? "").trim();
-        const desiredOutcome = String(formData.get("desired_outcome") ?? "").trim();
-        const alreadyTried = String(formData.get("already_tried") ?? "").trim();
-        const timeline = String(formData.get("timeline") ?? "").trim();
-        const newsletter_opt_in = formData.get("newsletter_opt_in") === "on";
+        const required = {
+            name: readField(data, "name"),
+            email: readField(data, "email"),
+            interest: readField(data, "interest"),
+            message: readField(data, "message"),
+        };
+        const nextErrors = validate(required);
+        setErrors(nextErrors);
 
-        if (!name || !email || !region || !inquiry_type || !problem) {
-            setStatus({ message: "Please complete all required fields.", type: "is-error" });
+        const firstInvalid = REQUIRED_FIELDS.find((field) => nextErrors[field]);
+        if (firstInvalid) {
+            setStatus({ type: "error", message: "Please correct the highlighted fields." });
+            form.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus();
             return;
         }
 
-        const messageParts = [
-            problem,
-            role ? `Role: ${role}` : "",
-            affected ? `Business or operational area affected: ${affected}` : "",
-            desiredOutcome ? `Desired outcome: ${desiredOutcome}` : "",
-            alreadyTried ? `Already considered or tried: ${alreadyTried}` : "",
-            timeline ? `Timeline: ${timeline}` : "",
-        ].filter(Boolean);
-
-        const payload = {
-            name,
-            email,
-            organization,
-            region,
-            inquiry_type,
-            message: messageParts.join("\n\n"),
-            newsletter_opt_in,
-        };
-
-        setSubmitting(true);
-        setStatus({ message: "Submitting your request...", type: "is-loading" });
+        setStatus({ type: "loading", message: "Sending your message…" });
 
         try {
             const response = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
+                body: JSON.stringify({
+                    ...required,
+                    organization: readField(data, "organization"),
+                    role: readField(data, "role"),
+                    region: readField(data, "region"),
+                    affected: readField(data, "affected"),
+                    desired_outcome: readField(data, "desired_outcome"),
+                    already_tried: readField(data, "already_tried"),
+                    timeline: readField(data, "timeline"),
+                    website: readField(data, "website"),
+                    elapsed_ms: Date.now() - startedAt.current,
+                }),
             });
 
             if (!response.ok) {
                 setStatus({
-                    message: `Something went wrong. Please email ${OWNER_EMAIL} directly.`,
-                    type: "is-error",
+                    type: "error",
+                    message: `Your message could not be sent. Please email ${OWNER_EMAIL} directly.`,
                 });
                 return;
             }
 
             form.reset();
+            setInterest("");
             setStatus({
-                message: "Thank you. Your request has been received. I will respond within 48 hours.",
-                type: "is-success",
+                type: "success",
+                message: "Thank you. Your message has been received. I respond within 48 hours.",
             });
         } catch {
             setStatus({
+                type: "error",
                 message: `Network error. Please check your connection or email ${OWNER_EMAIL} directly.`,
-                type: "is-error",
             });
-        } finally {
-            setSubmitting(false);
         }
-    };
+    }
+
+    const statusClass =
+        status.type === "success"
+            ? " is-success"
+            : status.type === "error"
+              ? " is-error"
+              : status.type === "loading"
+                ? " is-loading"
+                : "";
 
     return (
-        <form className="lead-form" onSubmit={handleSubmit} noValidate>
+        <form className="form" onSubmit={handleSubmit} onChange={clearError} noValidate aria-describedby="contact-form-intro">
+            <p className="form-intro" id="contact-form-intro">
+                All fields are required unless marked optional.
+            </p>
+
             <div className="form-row">
-                <div className="form-field">
-                    <label htmlFor="lead-name">Name</label>
-                    <input id="lead-name" name="name" type="text" autoComplete="name" required />
+                <div className="field">
+                    <label className="field-label" htmlFor="contact-name">
+                        Name
+                    </label>
+                    <input
+                        id="contact-name"
+                        name="name"
+                        type="text"
+                        autoComplete="name"
+                        maxLength={contactLimits.name}
+                        required
+                        aria-invalid={errors.name ? true : undefined}
+                        aria-describedby={describedBy("name")}
+                    />
+                    {errors.name && (
+                        <p className="field-error" id="contact-name-error">
+                            {errors.name}
+                        </p>
+                    )}
                 </div>
-                <div className="form-field">
-                    <label htmlFor="lead-email">Work email</label>
-                    <input id="lead-email" name="email" type="email" autoComplete="email" required />
+                <div className="field">
+                    <label className="field-label" htmlFor="contact-email">
+                        Email
+                    </label>
+                    <input
+                        id="contact-email"
+                        name="email"
+                        type="email"
+                        autoComplete="email"
+                        inputMode="email"
+                        maxLength={contactLimits.email}
+                        required
+                        aria-invalid={errors.email ? true : undefined}
+                        aria-describedby={describedBy("email")}
+                    />
+                    {errors.email && (
+                        <p className="field-error" id="contact-email-error">
+                            {errors.email}
+                        </p>
+                    )}
                 </div>
             </div>
+
             <div className="form-row">
-                <div className="form-field">
-                    <label htmlFor="lead-org">Organization</label>
-                    <input id="lead-org" name="organization" type="text" autoComplete="organization" />
+                <div className="field">
+                    <label className="field-label" htmlFor="contact-organization">
+                        Company <span className="optional">(optional)</span>
+                    </label>
+                    <input
+                        id="contact-organization"
+                        name="organization"
+                        type="text"
+                        autoComplete="organization"
+                        maxLength={contactLimits.organization}
+                    />
                 </div>
-                <div className="form-field">
-                    <label htmlFor="lead-role">Role</label>
-                    <input id="lead-role" name="role" type="text" autoComplete="organization-title" />
+                <div className="field">
+                    <label className="field-label" htmlFor="contact-role">
+                        Role <span className="optional">(optional)</span>
+                    </label>
+                    <input
+                        id="contact-role"
+                        name="role"
+                        type="text"
+                        autoComplete="organization-title"
+                        maxLength={contactLimits.role}
+                    />
                 </div>
             </div>
-            <div className="form-row">
-                <div className="form-field">
-                    <label htmlFor="lead-region">Region</label>
-                    <select id="lead-region" name="region" required defaultValue="">
-                        <option value="">Select region</option>
-                        <option value="Sri Lanka">Sri Lanka</option>
-                        <option value="United Kingdom">United Kingdom</option>
-                        <option value="Europe">Europe</option>
-                        <option value="United States">United States</option>
-                        <option value="Australia">Australia</option>
-                        <option value="Middle East">Middle East / UAE</option>
-                        <option value="Asia Pacific">Asia Pacific</option>
-                        <option value="Other">Other</option>
+
+            <div className="field">
+                <label className="field-label" htmlFor="contact-interest">
+                    Area of interest
+                </label>
+                <div className="select-wrap">
+                    <select
+                        id="contact-interest"
+                        name="interest"
+                        required
+                        value={interest}
+                        onChange={(event) => setInterest(event.target.value)}
+                        aria-invalid={errors.interest ? true : undefined}
+                        aria-describedby={describedBy(
+                            "interest",
+                            interest === ADVISORY_INTEREST ? "contact-interest-hint" : undefined,
+                        )}
+                    >
+                        <option value="">Choose an area</option>
+                        {contactInterests.map((option) => (
+                            <option key={option} value={option}>
+                                {option}
+                            </option>
+                        ))}
                     </select>
                 </div>
-                <div className="form-field">
-                    <label htmlFor="lead-inquiry">Problem type</label>
-                    <select id="lead-inquiry" name="inquiry_type" required defaultValue="">
-                        <option value="">Select problem type</option>
-                        <option value="Complex process & system problem">Complex process &amp; system problem</option>
-                        <option value="Technology-enabled process redesign">Technology-enabled process redesign</option>
-                        <option value="AI & human work design">AI &amp; human work design</option>
-                        <option value="Architecture & integration">Architecture &amp; integration</option>
-                        <option value="Build · Buy · Integrate · Partner">Build · Buy · Integrate · Partner</option>
-                        <option value="Modernization & transformation">Modernization &amp; transformation</option>
-                        <option value="Technology decision review">Independent technology decision review</option>
-                        <option value="Other complex technology problem">Other complex technology problem</option>
-                    </select>
-                </div>
+                {interest === ADVISORY_INTEREST && (
+                    <p className="field-hint" id="contact-interest-hint">
+                        Advisory engagements are delivered through nZO Innovations (Pvt) Ltd.
+                    </p>
+                )}
+                {errors.interest && (
+                    <p className="field-error" id="contact-interest-error">
+                        {errors.interest}
+                    </p>
+                )}
             </div>
-            <div className="form-field">
-                <label htmlFor="lead-message">What problem or decision are you facing?</label>
+
+            <div className="field">
+                <label className="field-label" htmlFor="contact-message">
+                    Message
+                </label>
                 <textarea
-                    id="lead-message"
+                    id="contact-message"
                     name="message"
-                    placeholder="Describe the technology, system, AI, architecture, or process problem."
+                    maxLength={contactLimits.message}
                     required
+                    aria-invalid={errors.message ? true : undefined}
+                    aria-describedby={describedBy("message", "contact-message-hint")}
                 />
+                <p className="field-hint" id="contact-message-hint">
+                    The problem, decision or opportunity you would like to discuss.
+                </p>
+                {errors.message && (
+                    <p className="field-error" id="contact-message-error">
+                        {errors.message}
+                    </p>
+                )}
             </div>
-            <div className="form-field">
-                <label htmlFor="lead-affected">Business or operational area affected</label>
-                <input
-                    id="lead-affected"
-                    name="affected"
-                    type="text"
-                    placeholder="e.g. operations, product, platform, customer delivery"
-                />
+
+            <details className="form-details">
+                <summary>Add context for a technology decision (optional)</summary>
+                <div className="form-details-body">
+                    <div className="field">
+                        <label className="field-label" htmlFor="contact-affected">
+                            Business or operational area affected <span className="optional">(optional)</span>
+                        </label>
+                        <input
+                            id="contact-affected"
+                            name="affected"
+                            type="text"
+                            maxLength={contactLimits.detail}
+                            placeholder="For example: operations, product, platform, customer delivery"
+                        />
+                    </div>
+                    <div className="field">
+                        <label className="field-label" htmlFor="contact-outcome">
+                            Desired outcome <span className="optional">(optional)</span>
+                        </label>
+                        <input id="contact-outcome" name="desired_outcome" type="text" maxLength={contactLimits.detail} />
+                    </div>
+                    <div className="field">
+                        <label className="field-label" htmlFor="contact-tried">
+                            What has already been considered or tried? <span className="optional">(optional)</span>
+                        </label>
+                        <textarea id="contact-tried" name="already_tried" maxLength={contactLimits.detail} />
+                    </div>
+                    <div className="form-row">
+                        <div className="field">
+                            <label className="field-label" htmlFor="contact-timeline">
+                                Timeline <span className="optional">(optional)</span>
+                            </label>
+                            <input id="contact-timeline" name="timeline" type="text" maxLength={contactLimits.detail} />
+                        </div>
+                        <div className="field">
+                            <label className="field-label" htmlFor="contact-region">
+                                Region <span className="optional">(optional)</span>
+                            </label>
+                            <div className="select-wrap">
+                                <select id="contact-region" name="region" defaultValue="">
+                                    <option value="">Choose a region</option>
+                                    {contactRegions.map((region) => (
+                                        <option key={region} value={region}>
+                                            {region}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <div className="hp-field" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
             </div>
-            <div className="form-field">
-                <label htmlFor="lead-outcome">Desired outcome</label>
-                <input
-                    id="lead-outcome"
-                    name="desired_outcome"
-                    type="text"
-                    placeholder="What needs to improve?"
-                />
+
+            <div className="form-actions">
+                <button className="btn btn-primary" type="submit" disabled={status.type === "loading"}>
+                    Send message
+                </button>
+                <p className="form-privacy">
+                    Your details are used only to reply to you. See the{" "}
+                    <Link className="inline-link" href="/privacy">
+                        privacy policy
+                    </Link>
+                    .
+                </p>
             </div>
-            <div className="form-field">
-                <label htmlFor="lead-tried">What has already been considered or tried?</label>
-                <textarea
-                    id="lead-tried"
-                    name="already_tried"
-                    placeholder="Optional - approaches, tools, vendors, or projects already examined."
-                />
-            </div>
-            <div className="form-field">
-                <label htmlFor="lead-timeline">Timeline</label>
-                <input id="lead-timeline" name="timeline" type="text" placeholder="Optional" />
-            </div>
-            <label className="form-checkbox">
-                <input type="checkbox" name="newsletter_opt_in" />
-                <span>Occasional notes on complex systems and technology decisions.</span>
-            </label>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-                Request an Independent Review
-            </button>
-            <p className={`form-status${status.type ? ` ${status.type}` : ""}`} role="status" aria-live="polite">
+
+            <p className={`form-status${statusClass}`} role="status" aria-live="polite">
                 {status.message}
             </p>
         </form>

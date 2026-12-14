@@ -1,37 +1,45 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
-export function ArticleToc() {
+export type TocItem = {
+    id: string;
+    label: string;
+};
+
+export function ArticleToc({ items }: { items: TocItem[] }) {
+    const [activeId, setActiveId] = useState<string | null>(null);
+
     useEffect(() => {
-        const article = document.querySelector(".article-body");
-        const toc = document.getElementById("article-toc");
-        const readingTime = document.getElementById("reading-time");
+        const headings = items
+            .map((item) => document.getElementById(item.id))
+            .filter((heading): heading is HTMLElement => heading !== null);
 
-        if (!article || !toc) {
+        if (headings.length === 0) {
             return;
         }
 
-        const headings = article.querySelectorAll("h2, h3");
-        const words = article.textContent?.trim().split(/\s+/).length ?? 0;
-        const minutes = Math.max(1, Math.round(words / 220));
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const entering = entries.find((entry) => entry.isIntersecting);
+                if (entering) {
+                    setActiveId(entering.target.id);
+                }
+            },
+            { rootMargin: "-90px 0px -70% 0px" },
+        );
 
-        if (readingTime) {
-            readingTime.textContent = `${minutes} min read`;
-        }
+        headings.forEach((heading) => observer.observe(heading));
+        return () => observer.disconnect();
+    }, [items]);
 
-        headings.forEach((heading, index) => {
-            if (!heading.id) {
-                heading.id = `section-${index + 1}`;
-            }
-
-            const link = document.createElement("a");
-            link.href = `#${heading.id}`;
-            link.textContent = heading.textContent ?? "";
-            link.className = heading.tagName === "H3" ? "toc-h3" : "toc-h2";
-            toc.appendChild(link);
-        });
-    }, []);
-
-    return null;
+    return (
+        <nav id="article-toc" aria-labelledby="article-toc-title">
+            {items.map((item) => (
+                <a key={item.id} href={`#${item.id}`} aria-current={activeId === item.id ? "true" : undefined}>
+                    {item.label}
+                </a>
+            ))}
+        </nav>
+    );
 }
